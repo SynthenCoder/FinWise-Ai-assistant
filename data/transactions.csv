@@ -1,0 +1,31 @@
+id,date,description,amount,type
+1,2024-11-01,Salary Deposit,3500.00,income
+2,2024-11-02,Netflix Subscription,-15.99,expense
+3,2024-11-03,Carrefour Grocery,-85.50,expense
+4,2024-11-04,Uber Ride,-12.00,expense
+5,2024-11-05,McDonald's,-18.75,expense
+6,2024-11-06,Electricity Bill,-95.00,expense
+7,2024-11-07,Amazon Purchase,-45.00,expense
+8,2024-11-08,Coffee Shop,-6.50,expense
+9,2024-11-09,Gym Membership,-40.00,expense
+10,2024-11-10,Restaurant Dinner,-62.00,expense
+11,2024-11-11,Spotify,-9.99,expense
+12,2024-11-12,Taxi,-22.00,expense
+13,2024-11-13,Supermarket,-110.00,expense
+14,2024-11-14,Phone Bill,-35.00,expense
+15,2024-11-15,Freelance Payment,800.00,income
+16,2024-11-16,Cinema,-25.00,expense
+17,2024-11-17,Pharmacy,-30.00,expense
+18,2024-11-18,Petrol Station,-60.00,expense
+19,2024-11-19,Online Shopping,-78.00,expense
+20,2024-11-20,Pizza Delivery,-28.00,expense
+21,2024-11-21,Water Bill,-25.00,expense
+22,2024-11-22,Bookstore,-22.00,expense
+23,2024-11-23,Coffee Shop,-7.00,expense
+24,2024-11-24,Uber Ride,-15.00,expense
+25,2024-11-25,Supermarket,-95.00,expense
+26,2024-11-26,Internet Bill,-50.00,expense
+27,2024-11-27,Clothing Store,-120.00,expense
+28,2024-11-28,Restaurant,-45.00,expense
+29,2024-11-29,YouTube Premium,-13.99,expense
+30,2024-11-30,ATM Withdrawal,-100.00,expense
