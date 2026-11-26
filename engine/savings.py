@@ -1,95 +1,146 @@
-"""
-FinWise — Savings Planner
-Generates personalised savings goals and monthly targets.
-"""
+"""FinWise - savings planner and personalised tips."""
+from __future__ import annotations
 
+import math
+
+from engine.budget import GUIDELINE_SHARE, HEALTHY_RATE
+from utils.money import fmt
 
 SAVINGS_GOALS = {
-    "Emergency Fund":    {"multiplier": 3, "unit": "monthly expenses"},
-    "Vacation":          {"default_amount": 2000,  "months": 12},
-    "New Laptop":        {"default_amount": 1500,  "months": 6},
-    "Car Down Payment":  {"default_amount": 10000, "months": 24},
-    "Home Deposit":      {"default_amount": 50000, "months": 60},
+    "Emergency Fund": {"months_of_expenses": 3},
+    "Vacation": {"default_amount": 2000, "months": 12},
+    "New Laptop": {"default_amount": 1500, "months": 6},
+    "Car Down Payment": {"default_amount": 10000, "months": 24},
+    "Home Deposit": {"default_amount": 50000, "months": 60},
+}
+
+_TIP_TEXT = {
+    "Food & Dining": "Cooking at home a few more evenings a week",
+    "Groceries": "Planning meals and buying store brands",
+    "Entertainment": "Cancelling unused subscriptions and streaming services",
+    "Shopping": "A 48-hour wait rule before non-essential purchases",
+    "Transport": "Public transport, carpooling or combining trips",
 }
 
 
-def calculate_savings_plan(balance: float, income: float, goal_name: str = None,
-                            goal_amount: float = None, months: int = 12) -> dict:
-    """Calculate how much to save per month to reach a goal."""
-    if balance <= 0:
-        return {
-            "message": "You are currently spending more than you earn. No savings possible.",
-            "monthly_savings": 0,
-            "achievable": False
-        }
+def calculate_savings_plan(monthly_surplus: float, goal_name: str | None = None,
+                           goal_amount: float = 2000, months: int = 12,
+                           annual_rate: float = 0.0, current_savings: float = 0.0,
+                           currency: str = "$") -> dict:
+    """Plan how to reach ``goal_amount`` in ``months``.
 
-    target = goal_amount or 2000
-    monthly_needed = round(target / months, 2)
-    achievable     = monthly_needed <= balance
-    months_needed  = round(target / balance) if balance > 0 else None
+    ``monthly_surplus`` is what you can realistically put aside each month.
+    ``annual_rate`` is the yearly interest in percent (compounded monthly).
+    Raises ValueError for impossible inputs (the API turns that into HTTP 400).
+    """
+    if not isinstance(months, int) or not 1 <= months <= 600:
+        raise ValueError("Months must be a whole number between 1 and 600.")
+    if not (goal_amount > 0 and math.isfinite(goal_amount)):
+        raise ValueError("Goal amount must be greater than zero.")
+    if not (0 <= annual_rate <= 100 and math.isfinite(annual_rate)):
+        raise ValueError("Interest rate must be between 0 and 100 percent.")
+    if not (current_savings >= 0 and math.isfinite(current_savings)):
+        raise ValueError("Current savings cannot be negative.")
+
+    name = (goal_name or "Savings goal").strip()[:60] or "Savings goal"
+    remaining = max(goal_amount - current_savings, 0.0)
+    r = annual_rate / 100 / 12
+
+    # Required deposit per month (annuity formula; plain division when r == 0)
+    if remaining == 0:
+        needed = 0.0
+    elif r == 0:
+        needed = remaining / months
+    else:
+        growth = (1 + r) ** months
+        needed = (goal_amount - current_savings * growth) * r / (growth - 1)
+        needed = max(needed, 0.0)
+
+    # Months until the goal at the current surplus
+    months_to_goal: int | None
+    if remaining == 0:
+        months_to_goal = 0
+    elif monthly_surplus <= 0:
+        months_to_goal = None
+    elif r == 0:
+        months_to_goal = math.ceil(remaining / monthly_surplus)
+    else:
+        ratio = (goal_amount * r + monthly_surplus) / (current_savings * r + monthly_surplus)
+        months_to_goal = math.ceil(math.log(ratio) / math.log(1 + r))
+
+    achievable = monthly_surplus > 0 and needed <= monthly_surplus + 1e-9
+    shortfall = round(max(needed - max(monthly_surplus, 0), 0), 2)
+
+    if remaining == 0:
+        message = "You have already reached this goal."
+    elif monthly_surplus <= 0:
+        message = "You are spending at least as much as you earn, so there is nothing left to save yet."
+    elif achievable:
+        message = f"Save {fmt(needed, currency)} per month to reach {fmt(goal_amount, currency)} in {months} months."
+    else:
+        message = (f"Reaching {fmt(goal_amount, currency)} in {months} months needs {fmt(needed, currency)} per month, "
+                   f"{fmt(shortfall, currency)} more than your surplus. At your current surplus it takes "
+                   f"{months_to_goal} months.")
 
     return {
-        "goal":            goal_name or "General Savings",
-        "target_amount":   target,
-        "months_planned":  months,
-        "monthly_needed":  monthly_needed,
-        "available":       round(balance, 2),
-        "achievable":      achievable,
-        "months_to_goal":  months_needed,
-        "message":         (
-            f"Save {monthly_needed} per month to reach {target} in {months} months."
-            if achievable else
-            f"Goal is tight. At current surplus you'll reach {target} in {months_needed} months."
-        )
+        "goal": name,
+        "target_amount": round(goal_amount, 2),
+        "months_planned": months,
+        "monthly_needed": round(needed, 2),
+        "available": round(monthly_surplus, 2),
+        "achievable": achievable,
+        "shortfall": shortfall,
+        "months_to_goal": months_to_goal,
+        "annual_rate": annual_rate,
+        "current_savings": round(current_savings, 2),
+        "message": message,
     }
 
 
-def generate_saving_tips(category_summary: dict, income: float) -> list:
-    """Generate personalised saving tips based on spending patterns."""
-    tips = []
+def generate_saving_tips(category_summary: dict[str, float], income: float,
+                         savings_rate: float | None = None, recurring: list[dict] | None = None,
+                         currency: str = "$") -> list[dict]:
+    """Tips ranked by how much they could save, based on the same guidelines as the alerts."""
+    tips: list[dict] = []
 
-    food = category_summary.get("Food & Dining", 0)
-    entertainment = category_summary.get("Entertainment", 0)
-    shopping = category_summary.get("Shopping", 0)
-    transport = category_summary.get("Transport", 0)
+    for category, share in GUIDELINE_SHARE.items():
+        spent = category_summary.get(category, 0.0)
+        ceiling = income * share
+        if income > 0 and spent > ceiling:
+            saving = round(spent - ceiling, 2)
+            tips.append({
+                "category": category,
+                "tip": (f"You spent {fmt(spent, currency)} on {category.lower()}, above the guideline of "
+                        f"{share:.0%} of income ({fmt(ceiling, currency)}). {_TIP_TEXT[category]} "
+                        f"could bring you back under it."),
+                "potential_saving": saving,
+            })
 
-    if food > income * 0.15:
+    subs = [r for r in (recurring or []) if r.get("category") == "Entertainment"]
+    if len(subs) >= 3:
+        total = round(sum(s["monthly_cost"] for s in subs), 2)
         tips.append({
-            "category": "Food & Dining",
-            "tip": f"You spent {food:.0f} on dining — over 15% of income. "
-                   "Cooking at home 3x per week could save ~30% of this.",
-            "potential_saving": round(food * 0.3, 2)
+            "category": "Subscriptions",
+            "tip": f"You pay for {len(subs)} entertainment subscriptions ({fmt(total, currency)} per month). "
+                   "Keep the ones you use weekly and pause the rest.",
+            "potential_saving": round(total * 0.3, 2),
         })
 
-    if entertainment > income * 0.05:
+    if savings_rate is not None and income > 0 and savings_rate < HEALTHY_RATE:
+        target_gap = round(income * HEALTHY_RATE / 100 - income * max(savings_rate, 0) / 100, 2)
         tips.append({
-            "category": "Entertainment",
-            "tip": f"You have {entertainment:.0f} in entertainment costs. "
-                   "Review your subscriptions — cancel unused ones.",
-            "potential_saving": round(entertainment * 0.4, 2)
+            "category": "Savings habit",
+            "tip": f"Your savings rate is {savings_rate:.1f}%. Moving {fmt(target_gap, currency)} to savings on payday "
+                   f"would reach the {HEALTHY_RATE:.0f}% target.",
+            "potential_saving": target_gap,
         })
 
-    if shopping > income * 0.10:
-        tips.append({
-            "category": "Shopping",
-            "tip": f"Shopping expenses ({shopping:.0f}) are high. "
-                   "Try a 48-hour wait rule before non-essential purchases.",
-            "potential_saving": round(shopping * 0.25, 2)
-        })
-
-    if transport > income * 0.08:
-        tips.append({
-            "category": "Transport",
-            "tip": f"Transport costs ({transport:.0f}) could be reduced "
-                   "by using public transport or carpooling.",
-            "potential_saving": round(transport * 0.2, 2)
-        })
-
+    tips.sort(key=lambda t: -t["potential_saving"])
     if not tips:
         tips.append({
             "category": "General",
-            "tip": "Your spending looks balanced! Consider investing your surplus.",
-            "potential_saving": 0
+            "tip": "Your spending is within the guidelines. A good next step is building an emergency fund "
+                   "of about three months of expenses.",
+            "potential_saving": 0,
         })
-
     return tips

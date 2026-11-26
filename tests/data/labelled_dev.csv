@@ -1,0 +1,109 @@
+description,amount,category
+McDonald's,-18.75,Food & Dining
+Restaurant Dinner,-62.00,Food & Dining
+Coffee Shop,-6.50,Food & Dining
+Pizza Delivery,-28.00,Food & Dining
+STARBUCKS #4521 SEOUL,-5.40,Food & Dining
+Starbuks Coffe,-4.80,Food & Dining
+KFC Gangnam,-12.30,Food & Dining
+Uber Eats Order,-23.00,Food & Dining
+Burger King,-9.90,Food & Dining
+Sushi Zen,-41.00,Food & Dining
+Momo House Kathmandu,-7.20,Food & Dining
+Foodmandu Delivery,-14.00,Food & Dining
+Lunch with team,-18.00,Food & Dining
+Cafe Latte,-4.50,Food & Dining
+Dominos Pizza,-19.99,Food & Dining
+Carrefour Grocery,-85.50,Groceries
+Supermarket,-110.00,Groceries
+Emart Supermarket,-64.20,Groceries
+Bhatbhateni Supermarket,-38.00,Groceries
+Local Vegetables Market,-12.00,Groceries
+Lotte Mart,-72.10,Groceries
+Walmart Grocery Pickup,-96.00,Groceries
+Bakery Corner,-8.40,Groceries
+Tesco Express,-22.30,Groceries
+Uber Ride,-12.00,Transport
+Taxi,-22.00,Transport
+Petrol Station,-60.00,Transport
+Kakao Taxi,-9.80,Transport
+T-money card top up,-20.00,Transport
+Metro Pass,-30.00,Transport
+Careem Ride,-8.00,Transport
+Pathao Ride,-3.50,Transport
+Parking Fee City Garage,-6.00,Transport
+Fuel - Shell,-52.00,Transport
+Bus ticket,-2.50,Transport
+Electricity Bill,-95.00,Utilities
+Water Bill,-25.00,Utilities
+Internet Bill,-50.00,Utilities
+Gas Bill,-31.00,Utilities
+Broadband Monthly,-39.00,Utilities
+Netflix Subscription,-15.99,Entertainment
+Spotify,-9.99,Entertainment
+Cinema,-25.00,Entertainment
+YouTube Premium,-13.99,Entertainment
+Disney Plus,-8.99,Entertainment
+Steam Games,-29.00,Entertainment
+Amazon Prime Video,-8.99,Entertainment
+Concert Tickets,-80.00,Entertainment
+Karaoke Night,-15.00,Entertainment
+Amazon Purchase,-45.00,Shopping
+Online Shopping,-78.00,Shopping
+Clothing Store,-120.00,Shopping
+Zara,-59.90,Shopping
+Coupang Order,-33.00,Shopping
+IKEA,-140.00,Shopping
+Daraz Online,-26.00,Shopping
+Shoes Outlet,-70.00,Shopping
+Pharmacy,-30.00,Health
+Gym Membership,-40.00,Health
+Dentist Appointment,-120.00,Health
+City Hospital,-210.00,Health
+Optical Shop Glasses,-150.00,Health
+Yoga Studio,-25.00,Health
+Doctor Visit,-60.00,Health
+Phone Bill,-35.00,Communication
+Ncell Recharge,-5.00,Communication
+SKT Mobile,-42.00,Communication
+Mobile Data Plan,-18.00,Communication
+Nepal Telecom,-6.00,Communication
+Vodafone Recharge,-12.00,Communication
+Bookstore,-22.00,Education
+Udemy Course,-14.99,Education
+University Tuition,-900.00,Education
+Library Fine,-2.00,Education
+Coursera Subscription,-39.00,Education
+Textbook Purchase,-85.00,Education
+Monthly Rent,-600.00,Housing
+Mortgage Payment,-1200.00,Housing
+Landlord Transfer,-550.00,Housing
+Car Insurance,-95.00,Insurance
+Health Insurance Premium Payment,-110.00,Insurance
+Flight Ticket Seoul-Kathmandu,-640.00,Travel
+Hotel Booking,-180.00,Travel
+Airbnb Jeju,-120.00,Travel
+Airport Shuttle,-15.00,Travel
+ATM Withdrawal,-100.00,Cash & ATM
+Cash Withdrawal,-60.00,Cash & ATM
+Bank Fee,-3.00,Fees & Charges
+Late Fee,-15.00,Fees & Charges
+Overdraft Charge,-25.00,Fees & Charges
+Salary Deposit,3500.00,Income
+Freelance Payment,800.00,Income
+Bonus,500.00,Income
+Amazon Refund,40.00,Income
+Cashback Reward,5.00,Income
+Scholarship Stipend,400.00,Income
+Interest Earned,2.40,Income
+Dividend Payment,18.00,Income
+Payroll ACME Corp,2900.00,Income
+Credit Card Payment,-200.00,Other
+Gift for Anisha,-35.00,Other
+Random Shop 123,-12.00,Other
+Venmo Transfer,-40.00,Other
+Charity Donation,-20.00,Other
+Great Eastern Restaurant,-34.00,Food & Dining
+Business Lunch Cafe,-26.00,Food & Dining
+Phone Case Store,-15.00,Shopping
+Seat Reservation Fee,-4.00,Fees & Charges

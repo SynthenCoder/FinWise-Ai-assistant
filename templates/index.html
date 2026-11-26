@@ -1,399 +1,174 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="auto">
 <head>
-<meta charset="UTF-8"/>
-<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>FinWise — AI Personal Finance Advisor</title>
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-<style>
-  :root {
-    --green:    #1D9E75;
-    --green-lt: #E1F5EE;
-    --blue:     #378ADD;
-    --blue-lt:  #E6F1FB;
-    --amber:    #BA7517;
-    --amber-lt: #FAEEDA;
-    --coral:    #D85A30;
-    --coral-lt: #FAECE7;
-    --red:      #E24B4A;
-    --red-lt:   #FCEBEB;
-    --purple:   #7F77DD;
-    --purple-lt:#EEEDFE;
-    --gray:     #5F5E5A;
-    --gray-lt:  #F4F3EE;
-    --text:     #2C2C2A;
-    --muted:    #888780;
-    --white:    #ffffff;
-    --radius:   10px;
-    --shadow:   0 2px 12px rgba(0,0,0,0.08);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: 'Segoe UI', system-ui, sans-serif; background: #F4F3EE;
-         color: var(--text); }
-
-  /* NAV */
-  nav { background: var(--green); color: white; padding: 0 28px;
-        display: flex; align-items: center; justify-content: space-between;
-        height: 56px; box-shadow: 0 2px 8px rgba(0,0,0,0.15); }
-  nav .brand { font-size: 1.3rem; font-weight: 700; letter-spacing: -0.3px; }
-  nav .brand span { opacity: 0.7; font-weight: 400; font-size: 0.9rem; margin-left: 8px; }
-  nav .nav-links a { color: rgba(255,255,255,0.85); text-decoration: none;
-                     margin-left: 20px; font-size: 0.9rem; }
-  nav .nav-links a:hover { color: white; }
-
-  /* LAYOUT */
-  .wrapper { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
-
-  /* SUMMARY CARDS */
-  .cards { display: grid; grid-template-columns: repeat(4,1fr); gap: 14px;
-           margin-bottom: 22px; }
-  .card { background: white; border-radius: var(--radius); padding: 18px 20px;
-          box-shadow: var(--shadow); border-left: 4px solid var(--green); }
-  .card.warn  { border-color: var(--amber); }
-  .card.danger{ border-color: var(--red); }
-  .card.info  { border-color: var(--blue); }
-  .card .label { font-size: 0.78rem; color: var(--muted); text-transform: uppercase;
-                 letter-spacing: 0.5px; margin-bottom: 6px; }
-  .card .value { font-size: 1.55rem; font-weight: 700; color: var(--text); }
-  .card .sub   { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
-
-  /* GRID */
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
-            margin-bottom: 20px; }
-  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;
-            margin-bottom: 20px; }
-  .panel { background: white; border-radius: var(--radius); padding: 20px;
-           box-shadow: var(--shadow); }
-  .panel h3 { font-size: 0.95rem; font-weight: 600; color: var(--text);
-              margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
-
-  /* ALERTS */
-  .alert { border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
-           font-size: 0.88rem; line-height: 1.45; }
-  .alert.danger  { background: var(--red-lt);    border-left: 3px solid var(--red); }
-  .alert.warning { background: var(--amber-lt);  border-left: 3px solid var(--amber); }
-  .alert.success { background: var(--green-lt);  border-left: 3px solid var(--green); }
-  .alert.info    { background: var(--blue-lt);   border-left: 3px solid var(--blue); }
-  .alert strong  { display: block; margin-bottom: 2px; }
-
-  /* TIPS */
-  .tip { background: var(--purple-lt); border-left: 3px solid var(--purple);
-         border-radius: 8px; padding: 10px 14px; margin-bottom: 8px;
-         font-size: 0.87rem; line-height: 1.45; }
-  .tip .tip-cat { font-weight: 700; color: var(--purple); font-size: 0.8rem;
-                  text-transform: uppercase; margin-bottom: 3px; }
-  .tip .saving  { color: var(--green); font-weight: 600; font-size: 0.82rem;
-                  margin-top: 4px; }
-
-  /* TRANSACTIONS */
-  table { width: 100%; border-collapse: collapse; font-size: 0.88rem; }
-  th { text-align: left; padding: 8px 10px; background: var(--gray-lt);
-       color: var(--muted); font-weight: 600; font-size: 0.78rem;
-       text-transform: uppercase; letter-spacing: 0.4px; }
-  td { padding: 8px 10px; border-bottom: 1px solid #ECEAE3; }
-  tr:hover td { background: #FAFAF8; }
-  .badge { display: inline-block; padding: 2px 9px; border-radius: 20px;
-           font-size: 0.75rem; font-weight: 600; }
-  .badge.income  { background: var(--green-lt);  color: var(--green); }
-  .badge.expense { background: var(--coral-lt);  color: var(--coral); }
-  .amt-pos { color: var(--green); font-weight: 600; }
-  .amt-neg { color: var(--coral); font-weight: 600; }
-
-  /* CHAT */
-  .chat-box { display: flex; flex-direction: column; height: 280px; }
-  .chat-messages { flex: 1; overflow-y: auto; padding: 10px;
-                   background: var(--gray-lt); border-radius: 8px;
-                   margin-bottom: 10px; font-size: 0.88rem; }
-  .msg { margin-bottom: 10px; }
-  .msg.user .bubble { background: var(--green); color: white; margin-left: auto; }
-  .msg.bot  .bubble { background: white; color: var(--text); border: 1px solid #E0DED6; }
-  .bubble { display: inline-block; padding: 8px 12px; border-radius: 12px;
-            max-width: 85%; line-height: 1.45; }
-  .chat-input { display: flex; gap: 8px; }
-  .chat-input input { flex: 1; padding: 9px 14px; border: 1px solid #D3D1C7;
-                      border-radius: 8px; font-size: 0.9rem; outline: none; }
-  .chat-input input:focus { border-color: var(--green); }
-  .chat-input button { padding: 9px 18px; background: var(--green); color: white;
-                       border: none; border-radius: 8px; cursor: pointer;
-                       font-weight: 600; font-size: 0.88rem; }
-  .chat-input button:hover { background: #168A63; }
-
-  /* SAVINGS GOAL */
-  .goal-form { display: flex; flex-direction: column; gap: 10px; }
-  .goal-form input, .goal-form select {
-    padding: 8px 12px; border: 1px solid #D3D1C7; border-radius: 8px;
-    font-size: 0.9rem; width: 100%; outline: none; }
-  .goal-form input:focus { border-color: var(--green); }
-  .goal-form button { padding: 9px; background: var(--blue); color: white;
-                      border: none; border-radius: 8px; cursor: pointer;
-                      font-weight: 600; }
-  .goal-result { margin-top: 12px; font-size: 0.88rem; line-height: 1.6;
-                 background: var(--blue-lt); border-radius: 8px; padding: 12px;
-                 display: none; }
-
-  /* STATUS PILL */
-  .status-pill { display: inline-block; padding: 3px 12px; border-radius: 20px;
-                 font-size: 0.78rem; font-weight: 700; text-transform: uppercase; }
-  .status-healthy  { background: var(--green-lt);  color: var(--green); }
-  .status-warning  { background: var(--amber-lt);  color: var(--amber); }
-  .status-critical { background: var(--red-lt);    color: var(--red); }
-
-  /* LOADING */
-  .loading { text-align: center; color: var(--muted); padding: 40px;
-             font-size: 1.1rem; }
-
-  /* FOOTER */
-  footer { text-align: center; color: var(--muted); font-size: 0.8rem;
-           padding: 24px; margin-top: 10px; }
-
-  @media (max-width: 700px) {
-    .cards { grid-template-columns: 1fr 1fr; }
-    .grid2, .grid3 { grid-template-columns: 1fr; }
-  }
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FinWise – AI Personal Finance Assistant</title>
+  <meta name="description" content="Track spending, get alerts and forecasts, and chat with an AI finance assistant.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M16 42l12-12 8 8 14-16' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body data-currency="{{ currency }}">
+<a class="skip" href="#main">Skip to content</a>
 
-<nav>
-  <div class="brand">💰 FinWise <span>AI Personal Finance Advisor</span></div>
-  <div class="nav-links">
-    <a href="#dashboard">Dashboard</a>
-    <a href="#transactions">Transactions</a>
-    <a href="#chat">AI Chat</a>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">F</span>
+    <div><h1>FinWise</h1><p>AI personal finance assistant</p></div>
   </div>
-</nav>
+  <div class="top-actions">
+    <span id="engineBadge" class="badge" title="Which engine answers chat questions"></span>
+    <label class="select-label" for="monthSelect">Month</label>
+    <select id="monthSelect" aria-label="Month"></select>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark mode">🌓</button>
+  </div>
+</header>
 
-<div class="wrapper" id="dashboard">
-  <div id="loading" class="loading">⏳ Loading your financial data...</div>
-  <div id="main" style="display:none">
+<div id="readOnlyBanner" class="banner" hidden>Read-only demo: you can explore and chat, but changes are disabled.</div>
 
-    <!-- SUMMARY CARDS -->
-    <div class="cards">
-      <div class="card" id="card-income">
-        <div class="label">Total Income</div>
-        <div class="value" id="v-income">—</div>
-        <div class="sub">This month</div>
-      </div>
-      <div class="card warn" id="card-expense">
-        <div class="label">Total Expenses</div>
-        <div class="value" id="v-expense">—</div>
-        <div class="sub">This month</div>
-      </div>
-      <div class="card" id="card-balance">
-        <div class="label">Balance</div>
-        <div class="value" id="v-balance">—</div>
-        <div class="sub" id="v-status">—</div>
-      </div>
-      <div class="card info">
-        <div class="label">Savings Rate</div>
-        <div class="value" id="v-savings-rate">—</div>
-        <div class="sub">Target: 20%+</div>
-      </div>
-    </div>
+<main id="main">
+  <section class="kpis" aria-label="Monthly summary">
+    <article class="kpi"><h2>Income</h2><p id="kIncome" class="kpi-value">–</p><p id="kIncomeD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Expenses</h2><p id="kExpense" class="kpi-value">–</p><p id="kExpenseD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Balance</h2><p id="kBalance" class="kpi-value">–</p><p id="kBalanceD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Savings rate</h2><p id="kRate" class="kpi-value">–</p><p id="kStatus" class="kpi-delta"></p></article>
+  </section>
 
-    <!-- CHARTS ROW -->
-    <div class="grid2">
-      <div class="panel">
-        <h3>📊 Spending by Category</h3>
-        <canvas id="pieChart" height="220"></canvas>
-      </div>
-      <div class="panel">
-        <h3>📈 Daily Spending Trend</h3>
-        <canvas id="lineChart" height="220"></canvas>
-      </div>
-    </div>
+  <div class="grid">
+    <section class="card span-2" aria-labelledby="hChat">
+      <div class="card-head"><h2 id="hChat">Ask FinWise</h2><span id="chatEngine" class="muted"></span></div>
+      <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+      <div id="chatChips" class="chips" aria-label="Suggested questions"></div>
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <label class="sr-only" for="chatInput">Your question</label>
+        <input id="chatInput" type="text" maxlength="500" placeholder="e.g. How much did I spend on food last month?" required>
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+    </section>
 
-    <!-- ALERTS + TIPS -->
-    <div class="grid2">
-      <div class="panel">
-        <h3>🔔 Smart Alerts</h3>
-        <div id="alerts-list">—</div>
-      </div>
-      <div class="panel">
-        <h3>💡 AI Saving Tips</h3>
-        <div id="tips-list">—</div>
-      </div>
-    </div>
+    <section class="card" aria-labelledby="hCat">
+      <div class="card-head"><h2 id="hCat">Spending by category</h2></div>
+      <div class="chart-box"><canvas id="catChart" role="img" aria-label="Doughnut chart of spending by category"></canvas></div>
+      <ul id="catList" class="legend"></ul>
+    </section>
 
-    <!-- SAVINGS GOAL + AI CHAT -->
-    <div class="grid2" id="chat">
-      <div class="panel">
-        <h3>🎯 Savings Goal Planner</h3>
-        <div class="goal-form">
-          <input id="goal-name"   type="text"   placeholder="Goal name (e.g. Vacation)" value="Vacation"/>
-          <input id="goal-amount" type="number" placeholder="Target amount" value="2000"/>
-          <input id="goal-months" type="number" placeholder="Months to save" value="12"/>
-          <button onclick="calcGoal()">Calculate Plan</button>
+    <section class="card" aria-labelledby="hTrend">
+      <div class="card-head"><h2 id="hTrend">Monthly trend</h2></div>
+      <div class="chart-box"><canvas id="trendChart" role="img" aria-label="Bar chart of income and expenses per month with next month's forecast"></canvas></div>
+    </section>
+
+    <section class="card" aria-labelledby="hDaily">
+      <div class="card-head"><h2 id="hDaily">Daily spending</h2></div>
+      <div class="chart-box"><canvas id="dailyChart" role="img" aria-label="Line chart of daily spending"></canvas></div>
+    </section>
+
+    <section class="card" aria-labelledby="hAlerts">
+      <div class="card-head"><h2 id="hAlerts">Alerts</h2></div>
+      <div id="alerts" class="stack"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hTips">
+      <div class="card-head"><h2 id="hTips">Saving tips</h2></div>
+      <div id="tips" class="stack"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hFc">
+      <div class="card-head"><h2 id="hFc">Next-month forecast</h2></div>
+      <div id="forecast"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hRec">
+      <div class="card-head"><h2 id="hRec">Recurring payments</h2></div>
+      <div id="recurring"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hBud">
+      <div class="card-head"><h2 id="hBud">Category budgets</h2></div>
+      <div id="budgetBars" class="stack"></div>
+      <form id="budgetForm" class="budget-form">
+        <details>
+          <summary>Set monthly budgets</summary>
+          <div id="budgetInputs" class="budget-inputs"></div>
+          <button class="btn primary write-only" type="submit">Save budgets</button>
+        </details>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="hSav">
+      <div class="card-head"><h2 id="hSav">Savings planner</h2></div>
+      <form id="savingsForm" class="form-grid">
+        <label>Goal name<input id="sName" type="text" maxlength="60" value="New laptop"></label>
+        <label>Target amount<input id="sAmount" type="number" min="1" step="0.01" value="1500" required></label>
+        <label>In how many months<input id="sMonths" type="number" min="1" max="600" step="1" value="6" required></label>
+        <label>Interest % per year<input id="sRate" type="number" min="0" max="100" step="0.1" value="0"></label>
+        <label>Already saved<input id="sCurrent" type="number" min="0" step="0.01" value="0"></label>
+        <button class="btn primary" type="submit">Plan</button>
+      </form>
+      <div id="savingsResult" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card span-all" aria-labelledby="hTx">
+      <div class="card-head">
+        <h2 id="hTx">Transactions</h2>
+        <div class="toolbar">
+          <label class="sr-only" for="txSearch">Search</label>
+          <input id="txSearch" type="search" placeholder="Search…" maxlength="60">
+          <label class="sr-only" for="txCategory">Category</label>
+          <select id="txCategory"><option value="">All categories</option></select>
+          <button id="addBtn" class="btn primary write-only" type="button">+ Add</button>
+          <button id="importBtn" class="btn write-only" type="button">Import CSV</button>
+          <a class="btn" href="/api/export.csv" download>Export CSV</a>
         </div>
-        <div class="goal-result" id="goal-result"></div>
       </div>
-      <div class="panel">
-        <h3>🤖 Ask FinWise AI</h3>
-        <div class="chat-box">
-          <div class="chat-messages" id="chat-messages">
-            <div class="msg bot">
-              <div class="bubble">Hi! I'm FinWise 👋 Ask me anything about your finances.<br>
-              Try: <em>"How much did I spend on food?"</em></div>
-            </div>
-          </div>
-          <div class="chat-input">
-            <input id="chat-input" type="text" placeholder="Ask a financial question..."
-                   onkeydown="if(event.key==='Enter') sendChat()"/>
-            <button onclick="sendChat()">Send</button>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- TRANSACTIONS TABLE -->
-    <div class="panel" id="transactions" style="margin-bottom:10px">
-      <h3>📋 All Transactions</h3>
-      <div style="overflow-x:auto">
+      <div class="table-wrap">
         <table>
-          <thead>
-            <tr><th>#</th><th>Date</th><th>Description</th>
-                <th>Category</th><th>Amount</th><th>Type</th></tr>
-          </thead>
-          <tbody id="tx-body"></tbody>
+          <caption class="sr-only">Transactions for the selected month</caption>
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="txBody"></tbody>
         </table>
       </div>
-    </div>
+      <div class="table-foot"><span id="txCount" class="muted"></span><button id="moreBtn" class="btn" type="button" hidden>Load more</button></div>
+    </section>
+  </div>
+</main>
 
-  </div><!-- /main -->
-</div>
-
-<footer>FinWise — AI Personal Finance Advisor &nbsp;|&nbsp;
-  Built with Python, Flask &amp; Chart.js &nbsp;|&nbsp;
-  <a href="https://github.com" style="color:var(--green)">GitHub</a>
+<footer class="footer">
+  <p>FinWise is a learning project. Forecasts and tips are simple estimates, not financial advice.</p>
 </footer>
 
-<script>
-let dashData = null;
+<dialog id="addDialog">
+  <form id="addForm" method="dialog" class="dialog-form">
+    <h2>Add a transaction</h2>
+    <fieldset class="radio-row"><legend class="sr-only">Type</legend>
+      <label><input type="radio" name="kind" value="expense" checked> Expense</label>
+      <label><input type="radio" name="kind" value="income"> Income</label>
+    </fieldset>
+    <label>Date<input id="aDate" type="date" required></label>
+    <label>Description<input id="aDesc" type="text" maxlength="120" required placeholder="e.g. Coffee Shop"></label>
+    <label>Amount<input id="aAmount" type="number" min="0.01" step="0.01" required></label>
+    <p id="aError" class="form-error" role="alert"></p>
+    <div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Add</button></div>
+  </form>
+</dialog>
 
-// ── Load dashboard ──────────────────────────────────────────────
-async function loadDashboard() {
-  const res  = await fetch('/api/dashboard');
-  dashData   = await res.json();
-  const { budget, categories, top_expenses, daily_spend, savings_plan, tips, alerts } = dashData;
+<dialog id="importDialog">
+  <form id="importForm" method="dialog" class="dialog-form">
+    <h2>Import transactions</h2>
+    <p class="muted">CSV with the columns <code>date</code>, <code>description</code>, <code>amount</code> (negative = expense). Max 1 MB.</p>
+    <label>CSV file<input id="iFile" type="file" accept=".csv,text/csv" required></label>
+    <fieldset class="radio-row"><legend class="sr-only">Mode</legend>
+      <label><input type="radio" name="mode" value="append" checked> Add to existing</label>
+      <label><input type="radio" name="mode" value="replace"> Replace everything</label>
+    </fieldset>
+    <ul id="iErrors" class="form-error" role="alert"></ul>
+    <div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Import</button></div>
+  </form>
+</dialog>
 
-  document.getElementById('loading').style.display = 'none';
-  document.getElementById('main').style.display    = 'block';
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  // Cards
-  document.getElementById('v-income').textContent       = `$${budget.total_income.toFixed(2)}`;
-  document.getElementById('v-expense').textContent      = `$${budget.total_expense.toFixed(2)}`;
-  document.getElementById('v-balance').textContent      = `$${budget.balance.toFixed(2)}`;
-  document.getElementById('v-savings-rate').textContent = `${budget.savings_rate}%`;
-  const statusEl = document.getElementById('v-status');
-  statusEl.innerHTML = `<span class="status-pill status-${budget.status}">${budget.status}</span>`;
-
-  // Pie chart
-  const catLabels = Object.keys(categories);
-  const catValues = Object.values(categories);
-  const palette   = ['#1D9E75','#378ADD','#7F77DD','#D85A30','#BA7517',
-                     '#E24B4A','#5F5E5A','#0F6E56','#9966CC','#FF9F40'];
-  new Chart(document.getElementById('pieChart'), {
-    type: 'doughnut',
-    data: { labels: catLabels, datasets: [{ data: catValues, backgroundColor: palette,
-            borderWidth: 2, borderColor: '#fff' }] },
-    options: { plugins: { legend: { position: 'right', labels: { font: { size: 11 } } } },
-               cutout: '60%' }
-  });
-
-  // Line chart
-  const dates  = Object.keys(daily_spend);
-  const spends = Object.values(daily_spend);
-  new Chart(document.getElementById('lineChart'), {
-    type: 'line',
-    data: { labels: dates, datasets: [{
-      label: 'Daily Spend ($)',
-      data: spends,
-      borderColor: '#378ADD',
-      backgroundColor: 'rgba(55,138,221,0.08)',
-      fill: true, tension: 0.35, pointRadius: 3
-    }]},
-    options: {
-      scales: { x: { ticks: { maxRotation: 45, font: { size: 10 } } } },
-      plugins: { legend: { display: false } }
-    }
-  });
-
-  // Alerts
-  const aList = document.getElementById('alerts-list');
-  aList.innerHTML = alerts.map(a =>
-    `<div class="alert ${a.type}"><strong>${a.icon} ${a.title}</strong>${a.message}</div>`
-  ).join('') || '<p style="color:var(--muted)">No alerts.</p>';
-
-  // Tips
-  const tList = document.getElementById('tips-list');
-  tList.innerHTML = tips.map(t =>
-    `<div class="tip"><div class="tip-cat">${t.category}</div>${t.tip}
-     <div class="saving">💰 Potential saving: $${t.potential_saving}/month</div></div>`
-  ).join('') || '<p style="color:var(--muted)">No tips available.</p>';
-
-  // Transactions
-  const txRes  = await fetch('/api/transactions');
-  const txData = await txRes.json();
-  const tbody  = document.getElementById('tx-body');
-  tbody.innerHTML = txData.map(t => `
-    <tr>
-      <td>${t.id}</td>
-      <td>${t.date}</td>
-      <td>${t.description}</td>
-      <td><span class="badge ${t.amount>0?'income':'expense'}">${t.category||t.type}</span></td>
-      <td class="${t.amount>0?'amt-pos':'amt-neg'}">${t.amount>0?'+':''}${t.amount.toFixed(2)}</td>
-      <td>${t.type}</td>
-    </tr>`).join('');
-}
-
-// ── Chat ────────────────────────────────────────────────────────
-async function sendChat() {
-  const input = document.getElementById('chat-input');
-  const query = input.value.trim();
-  if (!query) return;
-  input.value = '';
-
-  const msgs = document.getElementById('chat-messages');
-  msgs.innerHTML += `<div class="msg user"><div class="bubble">${query}</div></div>`;
-  msgs.scrollTop = msgs.scrollHeight;
-
-  const res  = await fetch('/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ query })
-  });
-  const data = await res.json();
-  // render **bold** markdown
-  const html = (data.response || 'Sorry, I could not process that.')
-    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
-  msgs.innerHTML += `<div class="msg bot"><div class="bubble">${html}</div></div>`;
-  msgs.scrollTop = msgs.scrollHeight;
-}
-
-// ── Savings goal ─────────────────────────────────────────────────
-async function calcGoal() {
-  const name   = document.getElementById('goal-name').value   || 'My Goal';
-  const amount = document.getElementById('goal-amount').value || 2000;
-  const months = document.getElementById('goal-months').value || 12;
-
-  const res  = await fetch('/api/savings', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ goal_name: name, goal_amount: amount, months: months })
-  });
-  const plan = await res.json();
-  const el   = document.getElementById('goal-result');
-  el.style.display = 'block';
-  el.innerHTML = `
-    <strong>🎯 ${plan.goal}</strong><br>
-    Target: <strong>$${plan.target_amount}</strong> in <strong>${plan.months_planned} months</strong><br>
-    Monthly saving needed: <strong>$${plan.monthly_needed}</strong><br>
-    Your available surplus: <strong>$${plan.available}</strong><br>
-    <br>${plan.achievable ? '✅' : '⚠️'} ${plan.message}
-  `;
-}
-
-loadDashboard();
-</script>
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
 </body>
 </html>

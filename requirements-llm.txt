@@ -1,0 +1,2 @@
+# Optional: enables the Claude-powered assistant (set ANTHROPIC_API_KEY as well)
+anthropic>=0.40
