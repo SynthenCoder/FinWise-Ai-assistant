@@ -1,0 +1,77 @@
+description,amount,category
+Chipotle Mexican Grill,-14.50,Food & Dining
+Local Noodle Restaurant,-11.00,Food & Dining
+Morning coffee at Tom N Toms,-4.20,Food & Dining
+Chicken dinner takeaway,-22.00,Food & Dining
+Brunch cafe Itaewon,-27.00,Food & Dining
+Ramen Ichiran,-13.00,Food & Dining
+Burger Joint,-10.50,Food & Dining
+Pizza Hut,-24.00,Food & Dining
+Aldi Supermarket,-58.00,Groceries
+Fresh fruit stall,-9.00,Groceries
+Homeplus Express,-41.00,Groceries
+Butcher Shop Weekly,-35.00,Groceries
+Neighbourhood grocery store,-17.00,Groceries
+Lyft ride home,-16.00,Transport
+Subway fare top-up,-15.00,Transport
+Cab to airport,-45.00,Transport
+Highway toll,-3.00,Transport
+Monthly bus pass,-55.00,Transport
+Gas station Exxon,-48.00,Transport
+Heating bill winter,-70.00,Utilities
+Electric company,-82.00,Utilities
+Water utility,-28.00,Utilities
+Wifi subscription,-35.00,Utilities
+HBO Max streaming,-15.99,Entertainment
+Apple Music,-10.99,Entertainment
+PlayStation Store game,-59.99,Entertainment
+Movie night tickets,-24.00,Entertainment
+Theatre show,-65.00,Entertainment
+Twitch subscription,-5.00,Entertainment
+eBay order,-37.00,Shopping
+AliExpress,-12.00,Shopping
+Mall shopping trip,-88.00,Shopping
+New shoes,-95.00,Shopping
+Electronics warehouse,-210.00,Shopping
+H&M,-45.00,Shopping
+Dental clinic,-180.00,Health
+Medical check-up,-95.00,Health
+Fitness center monthly,-35.00,Health
+Physio session,-50.00,Health
+Medicine from pharmacy,-17.00,Health
+Verizon wireless,-65.00,Communication
+T-Mobile plan,-45.00,Communication
+Airtel recharge,-10.00,Communication
+Prepaid SIM,-8.00,Communication
+Exam fee,-60.00,Education
+Stationery shop,-9.00,Education
+School tuition,-450.00,Education
+EdX certificate,-99.00,Education
+Apartment rent,-700.00,Housing
+Lease payment,-650.00,Housing
+Home insurance,-40.00,Insurance
+Insurance policy renewal,-210.00,Insurance
+Airline tickets,-420.00,Travel
+Hostel stay,-30.00,Travel
+Hotel in Busan,-95.00,Travel
+Tour guide booking,-60.00,Travel
+Withdrawal at ATM,-200.00,Cash & ATM
+Cash taken out,-50.00,Cash & ATM
+Monthly service charge,-5.00,Fees & Charges
+Penalty for late payment,-12.00,Fees & Charges
+Monthly wage,2200.00,Income
+Year-end bonus,1500.00,Income
+Refund from shop,25.00,Income
+Interest credited,1.80,Income
+Freelance design project,450.00,Income
+Scholarship payout,300.00,Income
+Cashback from card,4.00,Income
+Salary,3100.00,Income
+Plumber visit,-80.00,Other
+Birthday present,-30.00,Other
+Cousin loan,-100.00,Other
+Pet supplies,-26.00,Other
+Haircut,-15.00,Other
+Mystery charge 4471,-9.00,Other
+Gym towel,-6.00,Health
+Cinema popcorn,-7.00,Entertainment

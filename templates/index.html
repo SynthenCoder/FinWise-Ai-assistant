@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>FinWise – AI Personal Finance Assistant</title>
+  <meta name="description" content="Track spending, get alerts and forecasts, and chat with an AI finance assistant.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Cpath d='M16 42l12-12 8 8 14-16' fill='none' stroke='white' stroke-width='6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body data-currency="{{ currency }}">
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true">F</span>
+    <div><h1>FinWise</h1><p>AI personal finance assistant</p></div>
+  </div>
+  <div class="top-actions">
+    <span id="engineBadge" class="badge" title="Which engine answers chat questions"></span>
+    <label class="select-label" for="monthSelect">Month</label>
+    <select id="monthSelect" aria-label="Month"></select>
+    <button id="themeBtn" class="btn ghost" type="button" aria-label="Toggle dark mode">🌓</button>
+  </div>
+</header>
+
+<div id="readOnlyBanner" class="banner" hidden>Read-only demo: you can explore and chat, but changes are disabled.</div>
+
+<main id="main">
+  <section class="kpis" aria-label="Monthly summary">
+    <article class="kpi"><h2>Income</h2><p id="kIncome" class="kpi-value">–</p><p id="kIncomeD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Expenses</h2><p id="kExpense" class="kpi-value">–</p><p id="kExpenseD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Balance</h2><p id="kBalance" class="kpi-value">–</p><p id="kBalanceD" class="kpi-delta"></p></article>
+    <article class="kpi"><h2>Savings rate</h2><p id="kRate" class="kpi-value">–</p><p id="kStatus" class="kpi-delta"></p></article>
+  </section>
+
+  <div class="grid">
+    <section class="card span-2" aria-labelledby="hChat">
+      <div class="card-head"><h2 id="hChat">Ask FinWise</h2><span id="chatEngine" class="muted"></span></div>
+      <div id="chatLog" class="chat-log" role="log" aria-live="polite" aria-label="Conversation"></div>
+      <div id="chatChips" class="chips" aria-label="Suggested questions"></div>
+      <form id="chatForm" class="chat-form" autocomplete="off">
+        <label class="sr-only" for="chatInput">Your question</label>
+        <input id="chatInput" type="text" maxlength="500" placeholder="e.g. How much did I spend on food last month?" required>
+        <button class="btn primary" type="submit">Send</button>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="hCat">
+      <div class="card-head"><h2 id="hCat">Spending by category</h2></div>
+      <div class="chart-box"><canvas id="catChart" role="img" aria-label="Doughnut chart of spending by category"></canvas></div>
+      <ul id="catList" class="legend"></ul>
+    </section>
+
+    <section class="card" aria-labelledby="hTrend">
+      <div class="card-head"><h2 id="hTrend">Monthly trend</h2></div>
+      <div class="chart-box"><canvas id="trendChart" role="img" aria-label="Bar chart of income and expenses per month with next month's forecast"></canvas></div>
+    </section>
+
+    <section class="card" aria-labelledby="hDaily">
+      <div class="card-head"><h2 id="hDaily">Daily spending</h2></div>
+      <div class="chart-box"><canvas id="dailyChart" role="img" aria-label="Line chart of daily spending"></canvas></div>
+    </section>
+
+    <section class="card" aria-labelledby="hAlerts">
+      <div class="card-head"><h2 id="hAlerts">Alerts</h2></div>
+      <div id="alerts" class="stack"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hTips">
+      <div class="card-head"><h2 id="hTips">Saving tips</h2></div>
+      <div id="tips" class="stack"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hFc">
+      <div class="card-head"><h2 id="hFc">Next-month forecast</h2></div>
+      <div id="forecast"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hRec">
+      <div class="card-head"><h2 id="hRec">Recurring payments</h2></div>
+      <div id="recurring"></div>
+    </section>
+
+    <section class="card" aria-labelledby="hBud">
+      <div class="card-head"><h2 id="hBud">Category budgets</h2></div>
+      <div id="budgetBars" class="stack"></div>
+      <form id="budgetForm" class="budget-form">
+        <details>
+          <summary>Set monthly budgets</summary>
+          <div id="budgetInputs" class="budget-inputs"></div>
+          <button class="btn primary write-only" type="submit">Save budgets</button>
+        </details>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="hSav">
+      <div class="card-head"><h2 id="hSav">Savings planner</h2></div>
+      <form id="savingsForm" class="form-grid">
+        <label>Goal name<input id="sName" type="text" maxlength="60" value="New laptop"></label>
+        <label>Target amount<input id="sAmount" type="number" min="1" step="0.01" value="1500" required></label>
+        <label>In how many months<input id="sMonths" type="number" min="1" max="600" step="1" value="6" required></label>
+        <label>Interest % per year<input id="sRate" type="number" min="0" max="100" step="0.1" value="0"></label>
+        <label>Already saved<input id="sCurrent" type="number" min="0" step="0.01" value="0"></label>
+        <button class="btn primary" type="submit">Plan</button>
+      </form>
+      <div id="savingsResult" class="result" aria-live="polite"></div>
+    </section>
+
+    <section class="card span-all" aria-labelledby="hTx">
+      <div class="card-head">
+        <h2 id="hTx">Transactions</h2>
+        <div class="toolbar">
+          <label class="sr-only" for="txSearch">Search</label>
+          <input id="txSearch" type="search" placeholder="Search…" maxlength="60">
+          <label class="sr-only" for="txCategory">Category</label>
+          <select id="txCategory"><option value="">All categories</option></select>
+          <button id="addBtn" class="btn primary write-only" type="button">+ Add</button>
+          <button id="importBtn" class="btn write-only" type="button">Import CSV</button>
+          <a class="btn" href="/api/export.csv" download>Export CSV</a>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <caption class="sr-only">Transactions for the selected month</caption>
+          <thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="num">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+      <div class="table-foot"><span id="txCount" class="muted"></span><button id="moreBtn" class="btn" type="button" hidden>Load more</button></div>
+    </section>
+  </div>
+</main>
+
+<footer class="footer">
+  <p>FinWise is a learning project. Forecasts and tips are simple estimates, not financial advice.</p>
+</footer>
+
+<dialog id="addDialog">
+  <form id="addForm" method="dialog" class="dialog-form">
+    <h2>Add a transaction</h2>
+    <fieldset class="radio-row"><legend class="sr-only">Type</legend>
+      <label><input type="radio" name="kind" value="expense" checked> Expense</label>
+      <label><input type="radio" name="kind" value="income"> Income</label>
+    </fieldset>
+    <label>Date<input id="aDate" type="date" required></label>
+    <label>Description<input id="aDesc" type="text" maxlength="120" required placeholder="e.g. Coffee Shop"></label>
+    <label>Amount<input id="aAmount" type="number" min="0.01" step="0.01" required></label>
+    <p id="aError" class="form-error" role="alert"></p>
+    <div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Add</button></div>
+  </form>
+</dialog>
+
+<dialog id="importDialog">
+  <form id="importForm" method="dialog" class="dialog-form">
+    <h2>Import transactions</h2>
+    <p class="muted">CSV with the columns <code>date</code>, <code>description</code>, <code>amount</code> (negative = expense). Max 1 MB.</p>
+    <label>CSV file<input id="iFile" type="file" accept=".csv,text/csv" required></label>
+    <fieldset class="radio-row"><legend class="sr-only">Mode</legend>
+      <label><input type="radio" name="mode" value="append" checked> Add to existing</label>
+      <label><input type="radio" name="mode" value="replace"> Replace everything</label>
+    </fieldset>
+    <ul id="iErrors" class="form-error" role="alert"></ul>
+    <div class="dialog-actions"><button class="btn" type="button" data-close>Cancel</button><button class="btn primary" type="submit">Import</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="{{ url_for('static', filename='vendor/chart.umd.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
