@@ -1,23 +1,7 @@
-# secrets & local config
-.env
-
-# runtime data
-instance/
-*.db
-*.db-wal
-*.db-shm
-
-# python
 __pycache__/
 *.pyc
+db.sqlite3
+staticfiles/
+.env
+.venv/
 venv/
-.venv/
-
-# os / editor
-.DS_Store
-.idea/
-.vscode/
-.env
-.venv/
-__pycache__/
-*.pyc

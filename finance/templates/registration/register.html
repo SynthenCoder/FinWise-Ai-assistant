@@ -1,0 +1,12 @@
+{% extends "registration/base_auth.html" %}
+{% block title %}Create account – FinWise{% endblock %}
+{% block content %}
+<h2>Create your account</h2>
+<form method="post" class="auth-form">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn primary" type="submit">Create account</button>
+</form>
+<p class="muted">Your dashboard starts with synthetic sample transactions you can replace or delete.</p>
+<p class="muted">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}
