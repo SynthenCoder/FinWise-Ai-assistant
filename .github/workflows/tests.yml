@@ -18,8 +18,12 @@ jobs:
           python-version: ${{ matrix.python-version }}
           cache: pip
       - name: Install dependencies
-        run: pip install -r requirements.txt -r requirements-llm.txt
+        run: pip install -r requirements-llm.txt
       - name: Run tests
-        run: python -m unittest discover -s tests -v
+        run: python manage.py test finance -v 2
+        env:
+          DJANGO_DEBUG: "1"
       - name: Classifier accuracy report
-        run: python scripts/evaluate_classifier.py tests/data/labelled_dev.csv tests/data/labelled_holdout.csv
+        run: python -m finance.ml.evaluate finance/tests/data/labelled_dev.csv finance/tests/data/labelled_holdout.csv
+        env:
+          DJANGO_DEBUG: "1"

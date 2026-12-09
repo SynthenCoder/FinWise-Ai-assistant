@@ -1,0 +1,21 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en" data-theme="auto">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{% block title %}FinWise{% endblock %}</title>
+  <link rel="stylesheet" href="{% static 'finance/css/style.css' %}">
+</head>
+<body>
+<main class="auth-wrap">
+  <div class="brand auth-brand">
+    <span class="logo" aria-hidden="true">F</span>
+    <div><h1>FinWise</h1><p>AI personal finance assistant</p></div>
+  </div>
+  <section class="card">
+    {% block content %}{% endblock %}
+  </section>
+</main>
+</body>
+</html>

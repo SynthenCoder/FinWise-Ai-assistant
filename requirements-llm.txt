@@ -1,2 +1,2 @@
-# Optional: enables the Claude-powered assistant (set ANTHROPIC_API_KEY as well)
+-r requirements.txt
 anthropic>=0.40
